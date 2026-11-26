@@ -1,0 +1,175 @@
+{
+  "current_block": 1059,
+  "incidents": {
+    "CASE-4E4D88AB": {
+      "case_id": "CASE-4E4D88AB",
+      "report_hash": "69725417531de4d03345f4d9208fe41e951c3dc729cbcdc4c0d3ea6d49284c6c",
+      "risk_category": "HIGH",
+      "risk_score": 76,
+      "timestamp": 1794596861,
+      "tx_hash": "0x0b461fc765835cf0875f43d4f92e5a6c8d1c63589c9b572edb662679bde006c1",
+      "block_number": 1043,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-C47273A6": {
+      "case_id": "CASE-C47273A6",
+      "report_hash": "b00ca7ca47631dfda3fb4d8fe5d3e5f80cf1b04dec5f0530d08339b10643eb88",
+      "risk_category": "MEDIUM",
+      "risk_score": 54,
+      "timestamp": 1794596861,
+      "tx_hash": "0x6fd65a7e31f975ad001e7a9c70fc3b45ba398a5af77b300c75f4aa88f8a58363",
+      "block_number": 1044,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-3E2BD1A0": {
+      "case_id": "CASE-3E2BD1A0",
+      "report_hash": "3817becf519108f948006c386404dabca250af711dceb07e2a208621893c51af",
+      "risk_category": "HIGH",
+      "risk_score": 75,
+      "timestamp": 1794596862,
+      "tx_hash": "0xe806f8f95507044f32f0c0dcceaea1c9da9a998290042b6c4eaadc149734d80a",
+      "block_number": 1045,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-EF9F086B": {
+      "case_id": "CASE-EF9F086B",
+      "report_hash": "ac5c5eda02a81eb961bf50eccf4da4ba1fd3eaf0621524082a97577a48ec314f",
+      "risk_category": "LOW",
+      "risk_score": 0,
+      "timestamp": 1794596862,
+      "tx_hash": "0xa5958557372c2365b614f0e57d2ab086df2fe9bfba8b961fc55b4ac7a6011641",
+      "block_number": 1046,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-5A96246D": {
+      "case_id": "CASE-5A96246D",
+      "report_hash": "f46cec1e375aac48e2ae05171a21219681b9295158ba7876a2770f12cb3081a7",
+      "risk_category": "HIGH",
+      "risk_score": 76,
+      "timestamp": 1794597003,
+      "tx_hash": "0xddefdaf4f82a486093be5feba4b55f2be8a36332c9d0f57a1492940d92a61cdc",
+      "block_number": 1047,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-169CC80A": {
+      "case_id": "CASE-169CC80A",
+      "report_hash": "ec9885db91f95c7c16e01bd15e3cbfcf46e94d7cac819f1024182bac9fef45a8",
+      "risk_category": "MEDIUM",
+      "risk_score": 54,
+      "timestamp": 1794597003,
+      "tx_hash": "0x72d5ee9c3eaea95da1bbe1de1d6bfeaa9b58ed134681041a27e34e19e84f0169",
+      "block_number": 1048,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-820E54B6": {
+      "case_id": "CASE-820E54B6",
+      "report_hash": "2bd3ef59fe37a83d7694af916ef6fcd469bb24f33d2fd2308bc05f949e922dea",
+      "risk_category": "HIGH",
+      "risk_score": 75,
+      "timestamp": 1794597004,
+      "tx_hash": "0x6a0f249bcee1f54caa10cfe1c4b24d39c7cdc520d7fe7a115680375997c375d0",
+      "block_number": 1049,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-D79A30C0": {
+      "case_id": "CASE-D79A30C0",
+      "report_hash": "35a95b0f9934d6533395dae93fed15e93940ca966d925482216c996e3dcf51ab",
+      "risk_category": "LOW",
+      "risk_score": 0,
+      "timestamp": 1794597004,
+      "tx_hash": "0xf25332adfe086896815cf63bfb5f9993d030c05732ddb783373151c6780434d1",
+      "block_number": 1050,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-96CABE59": {
+      "case_id": "CASE-96CABE59",
+      "report_hash": "c36c26de5b75543dba19697b695140cdbd377bb8bae10f924a532d08676f622b",
+      "risk_category": "CRITICAL",
+      "risk_score": 98,
+      "timestamp": 1794597252,
+      "tx_hash": "0x87f7d83d4b8a2f3d11a09ccfcc42fdb002d085123d7d21f88941339e15585268",
+      "block_number": 1051,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-8D1D1431": {
+      "case_id": "CASE-8D1D1431",
+      "report_hash": "90d636ca33cc19fd5b6f272384a44bb77f543c7bfc4ccad1fd650465f169e239",
+      "risk_category": "HIGH",
+      "risk_score": 76,
+      "timestamp": 1794597280,
+      "tx_hash": "0x9148bfa8a6cd681aca8c29d264cb6ef80e3076a4db91378ee966327b01128ab0",
+      "block_number": 1052,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-BA32899E": {
+      "case_id": "CASE-BA32899E",
+      "report_hash": "038f130631016f94d1a794d754098f4de1cf11101dd1f865d93dca1ffa11719c",
+      "risk_category": "MEDIUM",
+      "risk_score": 54,
+      "timestamp": 1794597280,
+      "tx_hash": "0x3a8a8ecdd207bbcd38d5cfa440fa3b410bec7341ee9b761aa3e225cac6b6a75d",
+      "block_number": 1053,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-89C3A604": {
+      "case_id": "CASE-89C3A604",
+      "report_hash": "94427e5f8990853b316532a126c588617717ca31b41ebfa2a286695c178032a3",
+      "risk_category": "HIGH",
+      "risk_score": 75,
+      "timestamp": 1794597280,
+      "tx_hash": "0x298481cc38427150a50101b607d73af7084cb26533090a5d9d4a465bcae6275b",
+      "block_number": 1054,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-52E2E8A9": {
+      "case_id": "CASE-52E2E8A9",
+      "report_hash": "f413eef23e33a639ca928c5e6cae0b31cf7c253fb99904520eae68be7335689c",
+      "risk_category": "LOW",
+      "risk_score": 0,
+      "timestamp": 1794597280,
+      "tx_hash": "0x9cd6111f2325c5791aa784a0d85a94ea1c128bc2d363bee7cc5aa825e778e027",
+      "block_number": 1055,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-2A31343A": {
+      "case_id": "CASE-2A31343A",
+      "report_hash": "a14f100db5615c4a7d98facc174e7ca5b8e78ecc9e42295c6c5965efdc2ef1dd",
+      "risk_category": "HIGH",
+      "risk_score": 78,
+      "timestamp": 1794597650,
+      "tx_hash": "0x30840d07ae3b1bb683703e4725d3fedc580e20f5fbbaa942c9caf0ec70b2aba8",
+      "block_number": 1056,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-BA180EED": {
+      "case_id": "CASE-BA180EED",
+      "report_hash": "5a0b6b95f9c04505c773c35ffa158e6dc90a3293c0c88114abd5e3842928f8d3",
+      "risk_category": "MEDIUM",
+      "risk_score": 40,
+      "timestamp": 1795111758,
+      "tx_hash": "0x16ce706e80e2d71c31e65aa98a0853012978d993c618c5de719b0ba1c3cf2384",
+      "block_number": 1057,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-338F19D6": {
+      "case_id": "CASE-338F19D6",
+      "report_hash": "01091936f539f1eb8f0d63be163d282cac12ab4be399d746293d113494a9d8fc",
+      "risk_category": "HIGH",
+      "risk_score": 78,
+      "timestamp": 1795157876,
+      "tx_hash": "0x8f34288d27fa6ea9ec2c6366158fcfa9f8cc934e19d2d7bfa5f44133b8d3efe9",
+      "block_number": 1058,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-F54209E1": {
+      "case_id": "CASE-F54209E1",
+      "report_hash": "1ce7e5d8c3448cd8054f7e9bdb4bc6d327e01ecb08f5c3866357698f594bc857",
+      "risk_category": "HIGH",
+      "risk_score": 78,
+      "timestamp": 1795586021,
+      "tx_hash": "0x1a3743a0d6b0d8012cc17ede398bfa4e83570e3eb009dec356648873a0336b76",
+      "block_number": 1059,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    }
+  }
+}

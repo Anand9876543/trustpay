@@ -1,0 +1,26 @@
+{
+  "name": "trustpay-blockchain",
+  "version": "1.0.0",
+  "description": "TrustPay: Blockchain-based Incident Verification for Payment Risk Investigation",
+  "main": "scripts/deploy.js",
+  "scripts": {
+    "node": "hardhat node",
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.js --network localhost",
+    "deploy:local": "hardhat run scripts/deploy.js --network hardhat",
+    "test": "hardhat test"
+  },
+  "keywords": [
+    "blockchain",
+    "hardhat",
+    "solidity",
+    "trustpay",
+    "fraud-investigation"
+  ],
+  "author": "Anand & Anirudh Makam",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.0"
+  }
+}

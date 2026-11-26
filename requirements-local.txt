@@ -1,0 +1,15 @@
+# TrustPay Full Local Python Dependencies (including Streamlit, SHAP, OpenCV, Tesseract)
+Flask>=3.0.0
+scikit-learn>=1.4.0
+pandas>=2.2.0
+numpy>=1.26.0
+web3>=7.0.0
+streamlit>=1.35.0
+pydantic>=2.7.0
+networkx>=3.0
+opencv-python-headless>=4.9.0
+fpdf2>=2.8.0
+qrcode>=8.0
+shap>=0.45.0
+pytesseract>=0.3.10
+Pillow>=10.0.0

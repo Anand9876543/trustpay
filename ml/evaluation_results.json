@@ -1,0 +1,49 @@
+{
+  "Random Forest": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "confusion_matrix": {
+      "true_negatives": 375,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "true_positives": 125
+    }
+  },
+  "Logistic Regression": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "confusion_matrix": {
+      "true_negatives": 375,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "true_positives": 125
+    }
+  },
+  "Isolation Forest": {
+    "accuracy": 0.956,
+    "precision": 0.9055,
+    "recall": 0.92,
+    "f1_score": 0.9127,
+    "confusion_matrix": {
+      "true_negatives": 363,
+      "false_positives": 12,
+      "false_negatives": 10,
+      "true_positives": 115
+    }
+  },
+  "feature_importances": {
+    "amount": 0.2546,
+    "velocity_1h": 0.0269,
+    "velocity_24h": 0.0341,
+    "is_new_device": 0.0009,
+    "is_new_beneficiary": 0.0816,
+    "location_mismatch": 0.0106,
+    "odd_hour_transaction": 0.0,
+    "rule_flag_score": 0.4284,
+    "urgency_level": 0.1629
+  }
+}

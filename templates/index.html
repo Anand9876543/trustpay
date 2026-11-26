@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrustPay | Agentic AI Payment Risk Investigation</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      <a href="/" class="brand">
+        <i class="fa-solid fa-shield-halved" style="color: #dc2626"></i>
+        <span>TrustPay</span>
+        <span class="brand-badge">AGENTIC AI + WEB3</span>
+      </a>
+      <div class="nav-links">
+        <a href="/" class="nav-link active"
+          ><i class="fa-solid fa-magnifying-glass"></i> Investigate</a
+        >
+        <a href="/dashboard" class="nav-link"
+          ><i class="fa-solid fa-chart-line"></i> Analyst Dashboard</a
+        >
+        <a href="/dashboard#verification" class="btn-nav"
+          ><i class="fa-solid fa-link"></i> Audit Ledger</a
+        >
+      </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+      <!-- Hero Header -->
+      <header class="hero">
+        <div class="hero-tag">
+          <i class="fa-solid fa-robot"></i> Interactive AI Agent & Blockchain
+          Verification
+        </div>
+        <h1>TrustPay: Payment Risk Investigation</h1>
+        <p>
+          Paste a suspicious payment request, UPI collect link, or SMS message.
+          Our Agentic AI analyzes scam triggers, asks targeted follow-up
+          questions, computes risk via Machine Learning, and anchors a
+          tamper-proof SHA-256 hash on a local Ethereum blockchain.
+        </p>
+      </header>
+
+      <!-- STEP 1: Input & Scenario Presets -->
+      <div class="card" id="inputCard">
+        <div class="card-header">
+          <div class="card-title">
+            <i
+              class="fa-solid fa-clipboard-question"
+              style="color: #dc2626"
+            ></i>
+            Step 1: Submit Payment Request or Message
+          </div>
+          <span style="font-size: 0.85rem; color: #6b7280"
+            >Click a test scenario below to load instantly</span
+          >
+        </div>
+
+        <!-- Quick Preset Buttons for Live Demo -->
+        <div class="scenario-chips">
+          <button class="chip" onclick="loadScenario('upi_pin')">
+            <i
+              class="fa-solid fa-triangle-exclamation"
+              style="color: #dc2626"
+            ></i>
+            Scenario A: UPI PIN to Receive Scam
+          </button>
+          <button class="chip" onclick="loadScenario('olx_qr')">
+            <i class="fa-solid fa-qrcode" style="color: #ea580c"></i> Scenario
+            B: Fake Army Buyer QR Trap
+          </button>
+          <button class="chip" onclick="loadScenario('remote_app')">
+            <i class="fa-solid fa-mobile-screen" style="color: #eab308"></i>
+            Scenario C: KYC Suspension & AnyDesk Trap
+          </button>
+          <button class="chip" onclick="loadScenario('legitimate')">
+            <i class="fa-solid fa-circle-check" style="color: #15803d"></i>
+            Scenario D: Legitimate BESCOM Utility Pay
+          </button>
+        </div>
+
+        <!-- Multimodal Scam Scanner: Drag & Drop / File Upload -->
+        <div
+          id="dropZone"
+          style="
+            border: 2px dashed #fca5a5;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+            background: #f8f9fb;
+            transition: border-color 0.2s;
+            cursor: pointer;
+          "
+          onclick="document.getElementById('imageFileInput').click()"
+        >
+          <input
+            type="file"
+            id="imageFileInput"
+            accept=".png,.jpg,.jpeg,.webp"
+            style="display: none"
+            onchange="handleImageSelected(this.files[0])"
+          />
+          <i
+            class="fa-solid fa-cloud-arrow-up"
+            style="font-size: 1.8rem; color: #dc2626; margin-bottom: 6px"
+          ></i>
+          <div style="font-size: 0.95rem; font-weight: 600; color: #111827">
+            Upload Payment Screenshot or QR Code
+          </div>
+          <div style="font-size: 0.8rem; color: #6b7280; margin-top: 4px">
+            Supports PNG, JPG, WebP. Automatically decodes UPI QR payloads &
+            extracts text via OCR.
+          </div>
+        </div>
+
+        <!-- Live Scan Preview Badge (Populated upon image upload) -->
+        <div
+          id="scanPreviewBox"
+          class="hidden"
+          style="
+            margin-bottom: 16px;
+            padding: 14px;
+            border-radius: 8px;
+            background: rgba(248, 249, 251, 0.9);
+            border: 1px solid #e5e7eb;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 8px;
+            "
+          >
+            <strong style="color: #dc2626; font-size: 0.9rem"
+              ><i class="fa-solid fa-qrcode"></i> Multimodal Scanner Extraction
+              Findings:</strong
+            >
+            <button
+              type="button"
+              onclick="clearImageScan()"
+              style="
+                background: none;
+                border: none;
+                color: #6b7280;
+                cursor: pointer;
+                font-size: 0.8rem;
+              "
+            >
+              <i class="fa-solid fa-xmark"></i> Clear
+            </button>
+          </div>
+          <div
+            id="scanPreviewContent"
+            style="font-size: 0.85rem; color: #374151"
+          ></div>
+        </div>
+
+        <textarea
+          id="messageInput"
+          class="input-box"
+          placeholder="e.g. Your electricity power will be cut tonight at 9:30 PM due to unpaid bill of Rs 4,500. Click here to update KYC and enter UPI PIN to receive 50% discount refund..."
+        ></textarea>
+
+        <div
+          style="
+            margin-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <span style="font-size: 0.85rem; color: #6b7280">
+            <i class="fa-solid fa-lock"></i> Privacy Protected: Personal
+            messages remain strictly off-chain in SQLite.
+          </span>
+          <button
+            id="btnInvestigate"
+            class="btn-primary"
+            onclick="startInvestigation()"
+          >
+            <span>Investigate with AI Agent</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Interactive Follow-Up Questions (Initially Hidden) -->
+      <div class="card hidden" id="questionCard">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-comments" style="color: #b91c1c"></i>
+            Step 2: AI Agent Follow-Up Investigation
+          </div>
+          <span style="font-size: 0.85rem; color: #b91c1c"
+            >The AI agent identified missing context and needs your
+            clarification</span
+          >
+        </div>
+
+        <div id="questionsContainer">
+          <!-- Dynamically rendered questions -->
+        </div>
+
+        <div
+          style="
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+          "
+        >
+          <button class="btn-secondary" onclick="resetForm()">
+            Start Over
+          </button>
+          <button
+            id="btnSubmitAnswers"
+            class="btn-primary"
+            onclick="submitAnswers()"
+          >
+            <span>Compute Risk Assessment</span>
+            <i class="fa-solid fa-calculator"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Final Risk Verdict & Explanations (Initially Hidden) -->
+      <div class="card hidden" id="verdictCard">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-file-shield" style="color: #dc2626"></i>
+            Step 3: Incident Risk Assessment & AI Findings
+          </div>
+          <span id="caseIdBadge" class="hash-pill">CASE-ID</span>
+        </div>
+
+        <div class="verdict-header">
+          <div>
+            <div
+              style="
+                font-size: 0.9rem;
+                color: #6b7280;
+                margin-bottom: 4px;
+              "
+            >
+              Assigned Risk Verdict
+            </div>
+            <div id="riskCategoryBadge" class="risk-badge critical">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              <span id="riskCategoryText">CRITICAL RISK</span>
+            </div>
+          </div>
+          <div style="text-align: right">
+            <div
+              style="
+                font-size: 0.9rem;
+                color: #6b7280;
+                margin-bottom: 4px;
+              "
+            >
+              Composite Risk Score
+            </div>
+            <div class="score-display">
+              <span id="riskScoreValue">85</span
+              ><span style="font-size: 1.2rem; color: #6b7280"
+                >/100</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Contributing Risk Factors -->
+        <h4 style="margin-bottom: 12px; color: #111827">
+          Detected Risk Factors:
+        </h4>
+        <ul id="factorsList" class="factors-list">
+          <!-- Dynamically populated -->
+        </ul>
+
+        <!-- Plain Language Findings -->
+        <div class="report-section">
+          <h4>
+            <i class="fa-solid fa-brain"></i> AI Plain-Language Findings &
+            Reasoning
+          </h4>
+          <p id="findingsText"></p>
+        </div>
+
+        <!-- Safety Recommendations -->
+        <div class="report-section" style="border-left-color: #16a34a">
+          <h4>
+            <i class="fa-solid fa-shield-virus"></i> Actionable Safety
+            Recommendations
+          </h4>
+          <p id="recommendationsText"></p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div
+          style="
+            margin-top: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+          "
+        >
+          <button class="btn-secondary" onclick="resetForm()">
+            Analyze Another Message
+          </button>
+          <div style="display: flex; gap: 10px">
+            <button
+              id="btnDownloadDossier"
+              class="btn-secondary"
+              style="border-color: #dc2626; color: #b91c1c"
+              onclick="downloadCurrentDossier()"
+            >
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>Download 1930 Cyber-Cell Dossier</span>
+            </button>
+            <button
+              id="btnAnchorBlockchain"
+              class="btn-primary"
+              style="background: linear-gradient(135deg, #10b981, #059669)"
+              onclick="anchorToBlockchain()"
+            >
+              <i class="fa-brands fa-ethereum"></i>
+              <span>Anchor Tamper-Proof Hash to Blockchain</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Blockchain Confirmation Card (Initially Hidden) -->
+      <div class="card hidden" id="blockchainCard">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-cube" style="color: #15803d"></i>
+            Step 4: Blockchain Anchoring Complete (On-Chain Proof)
+          </div>
+          <span class="status-badge verified">LEDGER COMMITTED</span>
+        </div>
+
+        <div class="blockchain-box">
+          <p style="margin-bottom: 12px; font-size: 0.95rem; color: #111827">
+            A SHA-256 cryptographic digest of this incident report has been
+            written to the <strong>TrustPayLedger</strong> smart contract. Full
+            customer details and original message remain off-chain in SQLite.
+          </p>
+
+          <div style="margin-bottom: 12px">
+            <span style="font-size: 0.8rem; color: #6b7280; display: block"
+              >Report SHA-256 Hash:</span
+            >
+            <span id="bcReportHash" class="hash-pill"></span>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              gap: 16px;
+              margin-bottom: 16px;
+            "
+          >
+            <div>
+              <span style="font-size: 0.8rem; color: #6b7280; display: block"
+                >Transaction Hash:</span
+              >
+              <span id="bcTxHash" class="hash-pill"></span>
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: #6b7280; display: block"
+                >Block Number:</span
+              >
+              <span id="bcBlockNum" style="font-weight: 700; color: #15803d"
+                >#</span
+              >
+            </div>
+            <div>
+              <span style="font-size: 0.8rem; color: #6b7280; display: block"
+                >Smart Contract:</span
+              >
+              <span id="bcContractAddress" class="hash-pill"></span>
+            </div>
+          </div>
+
+          <div
+            style="
+              display: flex;
+              justify-content: flex-end;
+              gap: 12px;
+              margin-top: 16px;
+              flex-wrap: wrap;
+            "
+          >
+            <a
+              id="btnPublicVerifyLink"
+              href="#"
+              target="_blank"
+              class="btn-secondary"
+              style="text-decoration: none"
+            >
+              <i class="fa-solid fa-qrcode"></i> Public Verification Page
+            </a>
+            <button
+              class="btn-secondary"
+              style="border-color: #dc2626; color: #b91c1c"
+              onclick="downloadCurrentDossier()"
+            >
+              <i class="fa-solid fa-file-pdf"></i> Download 1930 Forensic
+              Dossier (PDF)
+            </button>
+            <a
+              href="/dashboard"
+              class="btn-primary"
+              style="text-decoration: none"
+            >
+              <i class="fa-solid fa-chart-line"></i> Open in Analyst Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+  <script src="/static/js/chat.js"></script>
+  <!-- ============================================================
+       FLOATING GEMINI CYBER-SAFETY CHAT DRAWER (bottom-right)
+  ============================================================ -->
+  <button class="gemini-chat-toggle" onclick="toggleGeminiChat()" title="Open Gemini AI Cyber-Safety Assistant">
+    <div class="pulse-dot"></div>
+    <i class="fa-solid fa-robot"></i>
+    <span>Gemini AI Assistant</span>
+  </button>
+
+  <div id="geminiChatDrawer" class="gemini-chat-drawer hidden">
+    <!-- Header -->
+    <div class="gemini-chat-header">
+      <div class="gemini-chat-header-title">
+        <i class="fa-solid fa-shield-halved" style="color: #dc2626; font-size: 1.1rem;"></i>
+        <div>
+          <h4>TrustPay Cyber-Safety AI</h4>
+          <span>
+            <span style="display:inline-block;width:7px;height:7px;background:#34d399;border-radius:50%;margin-right:4px;"></span>
+            Online &amp; Ready
+          </span>
+        </div>
+      </div>
+      <button class="gemini-chat-close-btn" onclick="toggleGeminiChat()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Quick Prompt Chips -->
+    <div class="gemini-quick-prompts">
+      <button class="gemini-prompt-chip" onclick="sendGeminiPrompt('What is a Reverse QR Code scam?')">
+        &#127919; Reverse QR Scam
+      </button>
+      <button class="gemini-prompt-chip" onclick="sendGeminiPrompt('How does Helpline 1930 freeze mule accounts?')">
+        &#128222; 1930 Helpline
+      </button>
+      <button class="gemini-prompt-chip" onclick="sendGeminiPrompt('How does TrustPay use blockchain SHA-256?')">
+        &#9939; Blockchain Proof
+      </button>
+      <button class="gemini-prompt-chip" onclick="sendGeminiPrompt('I was scammed and money was debited. What do I do?')">
+        &#128680; Emergency Help
+      </button>
+      <button class="gemini-prompt-chip" onclick="sendGeminiPrompt('What is an AnyDesk or remote app scam?')">
+        &#128241; Remote App Scam
+      </button>
+    </div>
+
+    <!-- Messages -->
+    <div id="geminiChatMessages" class="gemini-chat-messages">
+      <div class="gemini-bubble assistant">
+        Hello! I am your <strong>TrustPay Cyber-Safety AI</strong> assistant.<br><br>
+        I can help you understand <strong>UPI fraud patterns</strong>,
+        <strong>Reverse QR Code traps</strong>, <strong>Helpline 1930 emergency procedures</strong>,
+        <strong>blockchain verification</strong>, and all aspects of digital payment security in India.<br><br>
+        Use the quick prompts above or type any question below!
+      </div>
+    </div>
+
+    <!-- Input Bar -->
+    <div class="gemini-chat-input-bar">
+      <input
+        type="text"
+        id="geminiChatInput"
+        class="gemini-chat-input"
+        placeholder="Ask about UPI scams, 1930 helpline, blockchain..."
+        autocomplete="off"
+      />
+      <button class="gemini-chat-send-btn" onclick="sendGeminiMessage()" title="Send message">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+
+  </body>
+</html>

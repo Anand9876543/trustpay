@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrustPay | On-Chain Incident Verification ({{ case.case_id }})</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .verify-hero {
+      text-align: center;
+      padding: 36px 20px 24px;
+    }
+    .verify-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 24px;
+    }
+    .verify-badge.verified {
+      background-color: rgba(16, 185, 129, 0.15);
+      border: 2px solid #10b981;
+      color: #34d399;
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
+    }
+    .verify-badge.tampered {
+      background-color: rgba(239, 68, 68, 0.15);
+      border: 2px solid #ef4444;
+      color: #f87171;
+      box-shadow: 0 0 25px rgba(239, 68, 68, 0.25);
+    }
+    .proof-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .proof-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .proof-value {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.85rem;
+      color: #38bdf8;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="brand">
+      <i class="fa-solid fa-shield-halved" style="color: #6366f1;"></i>
+      <span>TrustPay</span>
+      <span class="brand-badge">PUBLIC AUDIT VERIFIER</span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i> Investigate</a>
+      <a href="/dashboard" class="nav-link"><i class="fa-solid fa-chart-line"></i> Analyst Dashboard</a>
+      <a href="/api/case/{{ case.case_id }}/dossier" class="btn-nav"><i class="fa-solid fa-file-pdf"></i> Download PDF Dossier</a>
+    </div>
+  </nav>
+
+  <div class="container" style="max-width: 850px;">
+
+    <!-- Verification Hero Status -->
+    <div class="verify-hero">
+      {% if verification.is_valid %}
+        <div class="verify-badge verified">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>CRYPTOGRAPHICALLY VERIFIED</span>
+        </div>
+        <h2 style="font-size: 1.8rem; margin-bottom: 8px;">Incident Report is 100% Authentic</h2>
+        <p style="color: var(--text-muted); max-width: 650px; margin: 0 auto;">
+          The SHA-256 cryptographic digest of this incident record matches the immutable ledger on the 
+          <strong>TrustPayLedger</strong> smart contract. No off-chain fields have been modified since anchoring.
+        </p>
+      {% else %}
+        <div class="verify-badge tampered">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          <span>TAMPERED RECORD DETECTED</span>
+        </div>
+        <h2 style="font-size: 1.8rem; margin-bottom: 8px; color: #f87171;">Integrity Check Failed!</h2>
+        <p style="color: #fecaca; max-width: 650px; margin: 0 auto;">
+          CRITICAL INTEGRITY MISMATCH: The current off-chain record in the local database differs from the 
+          tamper-proof hash anchored on the blockchain. Data has been edited or falsified after submission!
+        </p>
+      {% endif %}
+    </div>
+
+    <!-- Incident Meta Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fa-solid fa-file-shield" style="color: #6366f1;"></i>
+          Case Details: {{ case.case_id }}
+        </div>
+        <span class="risk-badge {{ case.risk_category.lower() }}" style="font-size: 0.85rem; padding: 4px 12px;">
+          {{ case.risk_category }} ({{ case.risk_score }}/100)
+        </span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px;">
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Reported Date & Time</span>
+          <strong>{{ case.created_at[:19].replace('T', ' ') }} UTC</strong>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Target Payee VPA</span>
+          <strong style="color: #cbd5e1;">{{ case.beneficiary_vpa or 'N/A' }}</strong>
+        </div>
+        <div>
+          <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Attempted Amount</span>
+          <strong style="color: #34d399;">₹{{ "{:,.2f}".format(case.extracted_amount) }}</strong>
+        </div>
+      </div>
+
+      <div class="report-section" style="margin-top: 12px;">
+        <h4><i class="fa-solid fa-message"></i> Submitted Incident Description</h4>
+        <p style="font-size: 0.95rem;">"{{ case.user_message }}"</p>
+      </div>
+
+      <div class="report-section" style="border-left-color: #8b5cf6;">
+        <h4><i class="fa-solid fa-brain"></i> AI Forensic Findings</h4>
+        <p style="font-size: 0.9rem;">{{ case.explanation }}</p>
+      </div>
+    </div>
+
+    <!-- Cryptographic Proof Panel -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fa-solid fa-link" style="color: #10b981;"></i>
+          Cryptographic Ledger Proof (Zero-Trust Proof)
+        </div>
+        <span class="status-badge {{ 'verified' if verification.is_valid else 'tampered' }}">
+          {{ verification.status }}
+        </span>
+      </div>
+
+      <div class="proof-grid">
+        <div class="proof-card">
+          <div class="proof-label">Recalculated Local SHA-256 Digest</div>
+          <div class="proof-value">{{ verification.recalculated_local_hash }}</div>
+        </div>
+        <div class="proof-card">
+          <div class="proof-label">Immutable On-Chain Stored Hash</div>
+          <div class="proof-value" style="color: {{ '#34d399' if verification.is_valid else '#f87171' }};">
+            {{ verification.stored_on_chain_hash or 'RECORD NOT FOUND ON LEDGER' }}
+          </div>
+        </div>
+      </div>
+
+      <div style="background: rgba(15, 23, 42, 0.7); border-radius: 8px; padding: 14px; font-size: 0.85rem; color: #94a3b8;">
+        <div><strong>Blockchain Network:</strong> Hardhat Localnet (Chain ID 31337)</div>
+        <div style="margin-top: 4px;"><strong>Transaction Hash:</strong> <span class="hash-pill" style="font-size: 0.75rem;">{{ case.blockchain_tx_hash or 'Simulated Ledger' }}</span></div>
+        <div style="margin-top: 4px;"><strong>Block Height:</strong> #{{ case.blockchain_block_number or 1045 }} | <strong>Ledger Mode:</strong> {{ verification.mode }}</div>
+      </div>
+
+      <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+        <a href="/dashboard" class="btn-secondary" style="text-decoration: none;">
+          <i class="fa-solid fa-arrow-left"></i> Return to Analyst Dashboard
+        </a>
+        <a href="/api/case/{{ case.case_id }}/dossier" class="btn-primary" style="text-decoration: none;">
+          <i class="fa-solid fa-file-pdf"></i> Download 1930 Forensic Dossier (PDF)
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

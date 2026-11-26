@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+.venv/
+
+# Node / Hardhat
+node_modules/
+cache/
+artifacts/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Vercel
+.vercel
+
+# Local scratch / verification scripts
+check_dark.py
+verify_theme.py
+inject_chat.py

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrustPay | Analyst Risk & Blockchain Audit Dashboard</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    .tab-btn {
+      background: none;
+      border: none;
+      color: #6b7280;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      color: #dc2626;
+      border-bottom-color: #dc2626;
+    }
+    .tabs-nav {
+      display: flex;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 24px;
+    }
+    .audit-box {
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .audit-box.verified {
+      background-color: #f0fdf4;
+      border: 1px solid #16a34a;
+      color: #15803d;
+    }
+    .audit-box.tampered {
+      background-color: #fff1f1;
+      border: 1px solid #dc2626;
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <a href="/" class="brand">
+      <i class="fa-solid fa-shield-halved" style="color: #dc2626;"></i>
+      <span>TrustPay</span>
+      <span class="brand-badge">ANALYST AUDIT DASHBOARD</span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i> Investigate</a>
+      <a href="/dashboard" class="nav-link active"><i class="fa-solid fa-chart-line"></i> Analyst Dashboard</a>
+      <button onclick="refreshDashboard()" class="btn-secondary" style="padding: 6px 12px; font-size: 0.85rem;">
+        <i class="fa-solid fa-rotate"></i> Refresh
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- Header Section -->
+    <div style="margin-bottom: 24px;">
+      <h2 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 6px;">Payment Risk & Cryptographic Audit Dashboard</h2>
+      <p style="color: #6b7280; font-size: 0.95rem;">
+        Real-time monitoring of flagged transactions, AI-generated incident reports, and smart contract verification status.
+      </p>
+    </div>
+
+    <!-- Top KPI Grid -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title"><i class="fa-solid fa-folder-open"></i> Total Investigated</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title" style="color: #dc2626;"><i class="fa-solid fa-triangle-exclamation"></i> High / Critical Risk</div>
+        <div class="kpi-value" id="kpiHighCritical" style="color: #dc2626;">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title" style="color: #15803d;"><i class="fa-brands fa-ethereum"></i> Anchored On-Chain</div>
+        <div class="kpi-value" id="kpiAnchored" style="color: #15803d;">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title" style="color: #dc2626;"><i class="fa-solid fa-gauge-high"></i> Average Risk Score</div>
+        <div class="kpi-value" id="kpiAvgScore" style="color: #dc2626;">0</div>
+      </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tabs-nav">
+      <button class="tab-btn active" onclick="switchTab('ledgerTab', this)">
+        <i class="fa-solid fa-list-check"></i> Incident Case Ledger
+      </button>
+      <button class="tab-btn" onclick="switchTab('auditTab', this)">
+        <i class="fa-solid fa-fingerprint"></i> On-Chain Integrity Verification
+      </button>
+      <button class="tab-btn" onclick="switchTab('networkTab', this)">
+        <i class="fa-solid fa-circle-nodes"></i> Mule Ring & Fraud Network Graph
+      </button>
+      <button class="tab-btn" onclick="switchTab('metricsTab', this)">
+        <i class="fa-solid fa-chart-pie"></i> ML Model Metrics & Confusion Matrix
+      </button>
+    </div>
+
+    <!-- TAB 1: Incident Case Ledger -->
+    <div id="ledgerTab" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-database" style="color: #dc2626;"></i>
+            Off-Chain SQLite Case Records
+          </div>
+          <div>
+            <input type="text" id="filterInput" onkeyup="filterCasesTable()" placeholder="Filter by Case ID or category..." style="background: #fff; border: 1px solid #e5e7eb; color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem;">
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table" id="casesTable">
+            <thead>
+              <tr>
+                <th>Case ID</th>
+                <th>Risk Category</th>
+                <th>Score</th>
+                <th>Amount</th>
+                <th>Beneficiary VPA</th>
+                <th>Blockchain Status</th>
+                <th>Report Hash (SHA-256)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="casesTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: On-Chain Integrity Verification -->
+    <div id="auditTab" class="tab-content hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-link" style="color: #10b981;"></i>
+            Smart Contract Zero-Trust Verification
+          </div>
+          <span style="font-size: 0.85rem; color: #6b7280;">Hardhat Local Blockchain | Solidity Smart Contract</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px;">
+          <!-- Left Column: Case Selector & Actions -->
+          <div>
+            <label style="display: block; font-size: 0.85rem; color: #6b7280; margin-bottom: 6px;">Select Incident to Audit:</label>
+            <select id="auditCaseSelect" onchange="loadCaseForAudit()" style="width: 100%; background: #fff; border: 1px solid #e5e7eb; color: #fff; padding: 10px; border-radius: 8px; margin-bottom: 16px;">
+              <!-- Populated via JS -->
+            </select>
+
+            <button id="btnVerifyIntegrity" class="btn-primary" style="width: 100%; margin-bottom: 12px; justify-content: center;" onclick="verifyCaseIntegrity()">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>Verify Integrity on Blockchain</span>
+            </button>
+
+            <!-- Tampering Simulation Demonstration -->
+            <div style="background: #fff1f1; border: 1.5px dashed #dc2626; border-radius: 8px; padding: 14px; margin-top: 16px;">
+              <h5 style="color: #dc2626; margin-bottom: 6px;"><i class="fa-solid fa-flask"></i> Viva / Presentation Demo:</h5>
+              <p style="font-size: 0.8rem; color: #374151; margin-bottom: 10px;">
+                Simulate a rogue insider modifying the SQLite database to hide fraud (changes score to 10).
+              </p>
+              <button class="btn-danger" style="width: 100%;" onclick="tamperSelectedCase()">
+                <i class="fa-solid fa-triangle-exclamation"></i> Simulate Malicious SQLite Tamper
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Column: Verification Results Display -->
+          <div>
+            <div id="auditDetailsCard" style="background: #fff; border-radius: 8px; padding: 18px; border: 1px solid #e5e7eb;">
+              <h4 id="auditCaseTitle" style="margin-bottom: 12px;">Select a case to inspect audit trail</h4>
+              <div id="auditCaseMeta" style="color: #374151; font-size: 0.9rem;"></div>
+
+              <!-- Explainable AI (XAI) Breakdown Panel -->
+              <div id="xaiBreakdownSection" class="hidden" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color);">
+                <h5 style="color: #dc2626; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-microchip" style="color: #dc2626;"></i>
+                  Explainable AI (XAI) Feature Contributions (SHAP)
+                </h5>
+                <p style="font-size: 0.8rem; color: #6b7280; margin-bottom: 10px;">
+                  Quantifies exactly why the Random Forest model increased or decreased the fraud score for this specific transaction.
+                </p>
+                <div id="xaiBarsContainer"></div>
+              </div>
+
+              <!-- Forensic PDF Dossier & Public Verification Links -->
+              <div id="auditActionsRow" class="hidden" style="margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border-color); display: flex; gap: 10px; flex-wrap: wrap;">
+                <button id="btnDownloadDossierModal" class="btn-secondary" style="border-color: #dc2626; color: #b91c1c; font-size: 0.85rem;" onclick="downloadDossierForSelectedCase()">
+                  <i class="fa-solid fa-file-pdf"></i> Download 1930 Forensic Dossier (PDF)
+                </button>
+                <a id="btnPublicVerifyLinkModal" href="#" target="_blank" class="btn-secondary" style="font-size: 0.85rem; text-decoration: none;">
+                  <i class="fa-solid fa-qrcode"></i> Public Verification Page
+                </a>
+              </div>
+            </div>
+
+            <div id="verificationResultBox" class="hidden">
+              <!-- Dynamically rendered verification result -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Cross-Case Mule Ring & Fraud Network Graph -->
+    <div id="networkTab" class="tab-content hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-circle-nodes" style="color: #dc2626;"></i>
+            Cross-Case Mule Ring Network Graph (Entity Link Analysis)
+          </div>
+          <div>
+            <button onclick="loadMuleNetwork()" class="btn-secondary" style="padding: 4px 12px; font-size: 0.8rem;">
+              <i class="fa-solid fa-rotate"></i> Reload Graph
+            </button>
+          </div>
+        </div>
+
+        <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 16px;">
+          Constructed using <strong>NetworkX</strong>. Automatically identifies connected clusters where multiple flagged cases share the same payee VPA, device fingerprint, or contact information.
+        </p>
+
+        <!-- Network KPI Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px;">
+          <div style="background: #fff; border-radius: 8px; padding: 14px; border-left: 4px solid #dc2626;">
+            <div style="font-size: 0.75rem; color: #6b7280; text-transform: uppercase;">Analyzed Incidents</div>
+            <div id="netStatCases" style="font-size: 1.5rem; font-weight: 800; color: #fff;">0</div>
+          </div>
+          <div style="background: #fff; border-radius: 8px; padding: 14px; border-left: 4px solid #b91c1c;">
+            <div style="font-size: 0.75rem; color: #6b7280; text-transform: uppercase;">Unique Payee VPAs</div>
+            <div id="netStatVpas" style="font-size: 1.5rem; font-weight: 800; color: #dc2626;">0</div>
+          </div>
+          <div style="background: #fff; border-radius: 8px; padding: 14px; border-left: 4px solid #dc2626;">
+            <div style="font-size: 0.75rem; color: #6b7280; text-transform: uppercase;">Coordinated Mule Rings</div>
+            <div id="netStatRings" style="font-size: 1.5rem; font-weight: 800; color: #dc2626;">0</div>
+          </div>
+          <div style="background: #fff; border-radius: 8px; padding: 14px; border-left: 4px solid #ea580c;">
+            <div style="font-size: 0.75rem; color: #6b7280; text-transform: uppercase;">Total Flagged Fraud</div>
+            <div id="netStatAmount" style="font-size: 1.5rem; font-weight: 800; color: #ea580c;">₹0</div>
+          </div>
+        </div>
+
+        <!-- Vis-Network Graph Container -->
+        <div style="position: relative; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; margin-bottom: 20px;">
+          <!-- Graph Legend -->
+          <div style="position: absolute; top: 12px; left: 14px; z-index: 10; background: rgba(248, 249, 251, 0.85); backdrop-filter: blur(8px); padding: 8px 14px; border-radius: 8px; border: 1px solid #e5e7eb; font-size: 0.75rem; display: flex; gap: 14px; flex-wrap: wrap;">
+            <span><span style="display:inline-block; width:10px; height:10px; background:#dc2626; border-radius:2px; margin-right:4px;"></span> Case Node</span>
+            <span><span style="display:inline-block; width:10px; height:10px; background:#7c3aed; transform:rotate(45deg); margin-right:4px;"></span> Mule VPA</span>
+            <span><span style="display:inline-block; width:10px; height:10px; background:#1d4ed8; clip-path:polygon(50% 0%, 0% 100%, 100% 100%); margin-right:4px;"></span> Device / Signature</span>
+          </div>
+
+          <div id="networkGraphContainer" style="width: 100%; height: 480px;">
+            <div style="display: flex; height: 100%; justify-content: center; align-items: center; color: #6b7280;">
+              <span class="spinner"></span> <span style="margin-left: 10px;">Rendering NetworkX Graph Topology...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detected Clusters Table -->
+        <h4 style="color: #dc2626; margin-bottom: 10px;"><i class="fa-solid fa-diagram-project"></i> Coordinated Mule Rings & Fraud Clusters Detected:</h4>
+        <div id="muleClustersList" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ML Model Metrics -->
+    <div id="metricsTab" class="tab-content hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-brain" style="color: #dc2626;"></i>
+            Model Evaluation & Comparative Benchmark
+          </div>
+          <span style="font-size: 0.85rem; color: #6b7280;">Random Forest vs Logistic Regression vs Isolation Forest</span>
+        </div>
+
+        <!-- Metric comparison cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px;">
+          <!-- Random Forest -->
+          <div style="background: #fff; border-top: 4px solid #16a34a; border-radius: 8px; padding: 16px;">
+            <h4 style="color: #15803d; margin-bottom: 8px;">Random Forest (Deployed)</h4>
+            <div style="font-size: 0.85rem; color: #374151;">
+              <div>Accuracy: <strong id="rfAcc">--</strong></div>
+              <div>Precision: <strong id="rfPrec">--</strong></div>
+              <div>Recall: <strong id="rfRec">--</strong></div>
+              <div>F1-Score: <strong id="rfF1">--</strong></div>
+            </div>
+          </div>
+
+          <!-- Logistic Regression -->
+          <div style="background: #fff; border-top: 4px solid #1d4ed8; border-radius: 8px; padding: 16px;">
+            <h4 style="color: #dc2626; margin-bottom: 8px;">Logistic Regression Baseline</h4>
+            <div style="font-size: 0.85rem; color: #374151;">
+              <div>Accuracy: <strong id="lrAcc">--</strong></div>
+              <div>Precision: <strong id="lrPrec">--</strong></div>
+              <div>Recall: <strong id="lrRec">--</strong></div>
+              <div>F1-Score: <strong id="lrF1">--</strong></div>
+            </div>
+          </div>
+
+          <!-- Isolation Forest -->
+          <div style="background: #fff; border-top: 4px solid #d97706; border-radius: 8px; padding: 16px;">
+            <h4 style="color: #f59e0b; margin-bottom: 8px;">Isolation Forest (Anomaly)</h4>
+            <div style="font-size: 0.85rem; color: #374151;">
+              <div>Accuracy: <strong id="isoAcc">--</strong></div>
+              <div>Precision: <strong id="isoPrec">--</strong></div>
+              <div>Recall: <strong id="isoRec">--</strong></div>
+              <div>F1-Score: <strong id="isoF1">--</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confusion Matrix & Feature Importances -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+          <div style="background: #fff; padding: 18px; border-radius: 8px;">
+            <h4 style="margin-bottom: 12px; color: #dc2626;">Random Forest Confusion Matrix</h4>
+            <table style="width: 100%; border-collapse: collapse; text-align: center;">
+              <tr>
+                <th style="padding: 10px; background: #f8f9fb; border: 1px solid #e5e7eb;">Metric</th>
+                <th style="padding: 10px; background: #f8f9fb; border: 1px solid #e5e7eb;">Count</th>
+                <th style="padding: 10px; background: #f8f9fb; border: 1px solid #e5e7eb;">Interpretation</th>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #e5e7eb;">True Negatives (TN)</td>
+                <td id="cmTN" style="font-weight: 700; color: #15803d; border: 1px solid #e5e7eb;">--</td>
+                <td style="padding: 8px; font-size: 0.8rem; color: #6b7280; border: 1px solid #e5e7eb;">Legitimate transactions correctly allowed</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #e5e7eb;">False Positives (FP)</td>
+                <td id="cmFP" style="font-weight: 700; color: #d97706; border: 1px solid #e5e7eb;">--</td>
+                <td style="padding: 8px; font-size: 0.8rem; color: #6b7280; border: 1px solid #e5e7eb;">Legitimate transactions falsely flagged</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #e5e7eb;">False Negatives (FN)</td>
+                <td id="cmFN" style="font-weight: 700; color: #dc2626; border: 1px solid #e5e7eb;">--</td>
+                <td style="padding: 8px; font-size: 0.8rem; color: #6b7280; border: 1px solid #e5e7eb;">Fraud transactions missed</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px; border: 1px solid #e5e7eb;">True Positives (TP)</td>
+                <td id="cmTP" style="font-weight: 700; color: #15803d; border: 1px solid #e5e7eb;">--</td>
+                <td style="padding: 8px; font-size: 0.8rem; color: #6b7280; border: 1px solid #e5e7eb;">Fraud transactions caught</td>
+              </tr>
+            </table>
+          </div>
+
+          <div style="background: #fff; padding: 18px; border-radius: 8px;">
+            <h4 style="margin-bottom: 12px; color: #dc2626;">Top Predictive Risk Features</h4>
+            <div id="featureImportanceList" style="font-size: 0.85rem;">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/static/js/dashboard.js"></script>
+  <script src="/static/js/chat.js"></script>
+  <!-- ============================================================
+       FLOATING GEMINI CYBER-SAFETY CHAT DRAWER (bottom-right)
+  ============================================================ -->
+  <button class="gemini-chat-toggle" onclick="toggleGeminiChat()" title="Open Gemini AI Cyber-Safety Assistant">
+    <div class="pulse-dot"></div>
+    <i class="fa-solid fa-robot"></i>
+    <span>Gemini AI Assistant</span>
+  </button>
+
+  <div id="geminiChatDrawer" class="gemini-chat-drawer hidden">
+    <!-- Header -->
+    <div class="gemini-chat-header">
+      <div class="gemini-chat-header-title">
+        <i class="fa-solid fa-shield-halved" style="color: #dc2626; font-size: 1.1rem;"></i>
+        <div>
+          <h4>TrustPay Cyber-Safety AI</h4>
+          <span>
+            <span style="display:inline-block;width:7px;height:7px;background:#34d399;border-radius:50%;margin-right:4px;"></span>
+            Online &amp; Ready
+          </span>
+        </div>
+      </div>
+      <button class="gemini-chat-close-btn" onclick="toggleGeminiChat()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Quick Prompt Chips -->
+    <div class="gemini-quick-prompts">
+      <button class="gemini-prompt-chip" onclick="sendGeminiPrompt('What is a Reverse QR Code scam?')">
+        &#127919; Reverse QR Scam
+      </button>
+      <button class="gemini-prompt-chip" onclick="sendGeminiPrompt('How does Helpline 1930 freeze mule accounts?')">
+        &#128222; 1930 Helpline
+      </button>
+      <button class="gemini-prompt-chip" onclick="sendGeminiPrompt('How does TrustPay use blockchain SHA-256?')">
+        &#9939; Blockchain Proof
+      </button>
+      <button class="gemini-prompt-chip" onclick="sendGeminiPrompt('I was scammed and money was debited. What do I do?')">
+        &#128680; Emergency Help
+      </button>
+      <button class="gemini-prompt-chip" onclick="sendGeminiPrompt('What is an AnyDesk or remote app scam?')">
+        &#128241; Remote App Scam
+      </button>
+    </div>
+
+    <!-- Messages -->
+    <div id="geminiChatMessages" class="gemini-chat-messages">
+      <div class="gemini-bubble assistant">
+        Hello! I am your <strong>TrustPay Cyber-Safety AI</strong> assistant.<br><br>
+        I can help you understand <strong>UPI fraud patterns</strong>,
+        <strong>Reverse QR Code traps</strong>, <strong>Helpline 1930 emergency procedures</strong>,
+        <strong>blockchain verification</strong>, and all aspects of digital payment security in India.<br><br>
+        Use the quick prompts above or type any question below!
+      </div>
+    </div>
+
+    <!-- Input Bar -->
+    <div class="gemini-chat-input-bar">
+      <input
+        type="text"
+        id="geminiChatInput"
+        class="gemini-chat-input"
+        placeholder="Ask about UPI scams, 1930 helpline, blockchain..."
+        autocomplete="off"
+      />
+      <button class="gemini-chat-send-btn" onclick="sendGeminiMessage()" title="Send message">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+
+</body>
+</html>
