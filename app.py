@@ -13,6 +13,16 @@ import io
 import json
 from flask import Flask, request, jsonify, render_template, send_from_directory, send_file, Response
 
+# Load local .env file if present (without requiring python-dotenv)
+_env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+if os.path.exists(_env_path):
+    with open(_env_path, "r", encoding="utf-8") as _ef:
+        for _line in _ef:
+            _line = _line.strip()
+            if _line and not _line.startswith("#") and "=" in _line:
+                _k, _v = _line.split("=", 1)
+                os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
 from core.db import (
     init_db, get_case, get_all_cases, recalculate_case_hash,
     simulate_tamper_case, update_case_blockchain_anchor

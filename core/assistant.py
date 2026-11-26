@@ -15,14 +15,15 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
 def query_gemini_api(prompt: str, history: Optional[List[Dict[str, str]]] = None) -> Optional[str]:
     """Attempts to call Google Gemini API if key is available"""
-    if not GEMINI_API_KEY:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
         return None
 
     try:
         # Try google.genai or google.generativeai
         try:
             from google import genai
-            client = genai.Client(api_key=GEMINI_API_KEY)
+            client = genai.Client(api_key=api_key)
             response = client.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=prompt,
@@ -34,7 +35,7 @@ def query_gemini_api(prompt: str, history: Optional[List[Dict[str, str]]] = None
 
         try:
             import google.generativeai as gai
-            gai.configure(api_key=GEMINI_API_KEY)
+            gai.configure(api_key=api_key)
             model = gai.GenerativeModel("gemini-1.5-flash")
             resp = model.generate_content(prompt)
             if resp and resp.text:
