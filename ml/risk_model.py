@@ -17,6 +17,8 @@ MODEL_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(os.path.dirname(MODEL_DIR), "data")
 MODEL_PATH = os.path.join(MODEL_DIR, "trustpay_rf_model.pkl")
 DATASET_PATH = os.path.join(DATA_DIR, "synthetic_transactions.csv")
+WRITABLE_MODEL_PATH = "/tmp/trustpay_rf_model.pkl" if os.environ.get("VERCEL") else MODEL_PATH
+WRITABLE_DATASET_PATH = "/tmp/synthetic_transactions.csv" if os.environ.get("VERCEL") else DATASET_PATH
 
 FEATURE_COLUMNS = [
     "amount",
@@ -146,8 +148,12 @@ def generate_synthetic_dataset(num_samples: int = 2500) -> pd.DataFrame:
         })
 
     df = pd.DataFrame(data).sample(frac=1.0, random_state=42).reset_index(drop=True)
-    df.to_csv(DATASET_PATH, index=False)
-    print(f"Generated synthetic dataset with {len(df)} records saved to {DATASET_PATH}")
+    try:
+        os.makedirs(os.path.dirname(WRITABLE_DATASET_PATH), exist_ok=True)
+        df.to_csv(WRITABLE_DATASET_PATH, index=False)
+        print(f"Generated synthetic dataset with {len(df)} records saved to {WRITABLE_DATASET_PATH}")
+    except OSError as e:
+        print(f"Warning: Could not persist synthetic dataset to disk ({e}); continuing in memory.")
     return df
 
 
@@ -159,13 +165,14 @@ class TrustPayRiskModel:
         self._load_or_train()
 
     def _load_or_train(self):
-        if os.path.exists(MODEL_PATH):
-            try:
-                with open(MODEL_PATH, "rb") as f:
-                    self.model = pickle.load(f)
-                return
-            except Exception as e:
-                print(f"Warning: Failed to load existing model: {e}. Retraining...")
+        for candidate in dict.fromkeys([WRITABLE_MODEL_PATH, MODEL_PATH]):
+            if os.path.exists(candidate):
+                try:
+                    with open(candidate, "rb") as f:
+                        self.model = pickle.load(f)
+                    return
+                except Exception as e:
+                    print(f"Warning: Failed to load existing model from {candidate}: {e}. Retraining...")
 
         self.train()
 
@@ -203,9 +210,12 @@ class TrustPayRiskModel:
         print(f"Recall   : {rec * 100:.2f}%")
         print(f"F1-Score : {f1 * 100:.2f}%")
 
-        os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
-        with open(MODEL_PATH, "wb") as f:
-            pickle.dump(clf, f)
+        try:
+            os.makedirs(os.path.dirname(WRITABLE_MODEL_PATH), exist_ok=True)
+            with open(WRITABLE_MODEL_PATH, "wb") as f:
+                pickle.dump(clf, f)
+        except OSError as e:
+            print(f"Warning: Could not write pickled model ({e}); keeping model in memory.")
 
         self.model = clf
         return {"accuracy": acc, "precision": prec, "recall": rec, "f1": f1}
