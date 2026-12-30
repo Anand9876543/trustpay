@@ -240,23 +240,52 @@ class ScamScanner:
 
     def _perform_ocr(self, pil_img, cv_img) -> str:
         """
-        Extracts text from screenshots with safe fallbacks if Tesseract binary is missing.
+        Extracts text from screenshots using Tesseract if available,
+        with automatic Gemini Vision multimodal OCR fallback.
         """
-        if pil_img is None or not PYTESSERACT_AVAILABLE:
+        if pil_img is None:
             return ""
 
-        try:
-            # Check if tesseract binary can execute
-            text = pytesseract.image_to_string(pil_img)
-            # Clean up whitespace
-            cleaned = " ".join(text.split())
-            return cleaned.strip()
-        except pytesseract.TesseractNotFoundError:
-            # Graceful fallback: Tesseract executable not installed on host OS
-            return ""
-        except Exception as e:
-            print(f"[Scanner] OCR error: {e}")
-            return ""
+        if PYTESSERACT_AVAILABLE and pytesseract is not None:
+            try:
+                text = pytesseract.image_to_string(pil_img)
+                cleaned = " ".join(text.split()).strip()
+                if cleaned:
+                    return cleaned
+            except Exception:
+                # Tesseract binary missing or failed; fall through to Gemini Vision OCR
+                pass
+
+        # Fallback: Gemini Multimodal Vision OCR (handles dark mode & stylized fonts)
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if api_key and api_key != "your_gemini_api_key_here":
+            try:
+                from google import genai
+                client = genai.Client(api_key=api_key)
+                prompt = (
+                    "Extract all visible text from this payment/SMS/chat screenshot verbatim. "
+                    "Preserve amounts, URLs, UPI IDs, and phone numbers exactly. "
+                    "Return only the extracted text, no commentary."
+                )
+                for model_name in (
+                    "gemini-3.8-flash",
+                    "gemini-flash-latest",
+                    "gemini-3.1-flash-lite",
+                    "gemini-flash-lite-latest",
+                ):
+                    try:
+                        resp = client.models.generate_content(
+                            model=model_name,
+                            contents=[prompt, pil_img],
+                        )
+                        if resp and resp.text:
+                            return " ".join(resp.text.split()).strip()
+                    except Exception as model_err:
+                        print(f"[Scanner] Vision OCR {model_name} failed: {model_err}")
+            except Exception as e:
+                print(f"[Scanner] Gemini Vision OCR error: {e}")
+
+        return ""
 
     def generate_synthetic_upi_qr(
         self,

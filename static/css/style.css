@@ -851,3 +851,9 @@ table.data-table tbody tr:hover { background: var(--accent-light); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+select,
+select option {
+  color: #111827;
+  background-color: #ffffff;
+}

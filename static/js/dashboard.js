@@ -72,7 +72,7 @@ function renderCasesTable() {
       <td><span class="risk-badge ${categoryClass}" style="font-size: 0.75rem; padding: 3px 8px;">${c.risk_category}</span></td>
       <td><strong>${c.risk_score}</strong></td>
       <td>₹${Number(c.extracted_amount || 0).toLocaleString()}</td>
-      <td style="color: #cbd5e1;">${c.beneficiary_vpa || "N/A"}</td>
+      <td style="color: #374151; font-weight: 500;">${c.beneficiary_vpa || "N/A"}</td>
       <td><span class="status-badge ${statusClass}">${c.blockchain_status}</span></td>
       <td><span class="hash-pill" style="font-size: 0.75rem;">${(c.report_hash || "").substring(0, 16)}...</span></td>
       <td>
@@ -146,7 +146,7 @@ function loadCaseForAudit() {
     return;
   }
 
-  titleEl.innerHTML = `Case: <span style="color: #6366f1;">${caseData.case_id}</span> (${caseData.risk_category} RISK - ${caseData.risk_score}/100)`;
+  titleEl.innerHTML = `Case: <span style="color: #dc2626;">${caseData.case_id}</span> (${caseData.risk_category} RISK - ${caseData.risk_score}/100)`;
   metaEl.innerHTML = `
     <div style="margin-bottom: 8px;"><strong>Submitted Message:</strong> <em>"${caseData.user_message}"</em></div>
     <div style="margin-bottom: 8px;"><strong>Beneficiary:</strong> ${caseData.beneficiary_vpa || "N/A"} | <strong>Amount:</strong> ₹${Number(caseData.extracted_amount || 0).toLocaleString()}</div>
@@ -166,17 +166,17 @@ function loadCaseForAudit() {
       const impactVal = Math.abs(item.impact || 0);
       const barWidth = Math.min(100, Math.max(12, Math.round(impactVal * 250)));
       const barColor = isRiskIncrease ? "linear-gradient(90deg, #f97316, #ef4444)" : "linear-gradient(90deg, #10b981, #059669)";
-      const badgeColor = isRiskIncrease ? "#f87171" : "#34d399";
+      const badgeColor = isRiskIncrease ? "#dc2626" : "#15803d";
       const sign = (item.impact >= 0) ? "+" : "";
 
       const div = document.createElement("div");
       div.style.marginBottom = "10px";
       div.innerHTML = `
         <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 3px;">
-          <span><strong>${item.display_name || item.feature}</strong> <span style="color: #94a3b8;">(value: ${Number(item.feature_value).toLocaleString()})</span></span>
+          <span><strong>${item.display_name || item.feature}</strong> <span style="color: #4b5563;">(value: ${Number(item.feature_value).toLocaleString()})</span></span>
           <span style="font-weight: 700; color: ${badgeColor}; font-family: monospace;">${sign}${item.impact} (${isRiskIncrease ? 'Increases Risk' : 'Reduces Risk'})</span>
         </div>
-        <div style="background: #111827; height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05);">
+        <div style="background: #e5e7eb; height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid #d1d5db;">
           <div style="background: ${barColor}; height: 100%; width: ${barWidth}%; border-radius: 4px; transition: width 0.5s ease;"></div>
         </div>
       `;
@@ -225,24 +225,24 @@ async function loadMuleNetwork() {
     // Render Clusters
     clustersList.innerHTML = "";
     if (data.clusters.length === 0) {
-      clustersList.innerHTML = `<div style="color: #94a3b8; font-size: 0.85rem; padding: 12px;">No coordinated mule rings detected across existing transactions.</div>`;
+      clustersList.innerHTML = `<div style="color: #4b5563; font-size: 0.85rem; padding: 12px;">No coordinated mule rings detected across existing transactions.</div>`;
     } else {
       data.clusters.forEach(cl => {
         const div = document.createElement("div");
         div.style.background = "var(--bg-card)";
-        div.style.border = `1px solid ${cl.risk_severity === 'CRITICAL' ? '#ef4444' : '#f97316'}`;
+        div.style.border = `1px solid ${cl.risk_severity === 'CRITICAL' ? '#dc2626' : '#ea580c'}`;
         div.style.borderRadius = "8px";
         div.style.padding = "14px";
         div.innerHTML = `
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <strong style="color: #c7d2fe;">${cl.cluster_id}: ${cl.entity_type}</strong>
+            <strong style="color: #111827;">${cl.cluster_id}: ${cl.entity_type}</strong>
             <span class="risk-badge ${cl.risk_severity.toLowerCase()}" style="font-size: 0.7rem; padding: 2px 8px;">${cl.risk_severity}</span>
           </div>
-          <div style="font-size: 0.85rem; color: #a78bfa; font-family: monospace; margin-bottom: 6px;">${cl.primary_entity}</div>
-          <div style="font-size: 0.8rem; color: #cbd5e1; margin-bottom: 6px;">
+          <div style="font-size: 0.85rem; color: #b91c1c; font-family: monospace; font-weight: 600; margin-bottom: 6px;">${cl.primary_entity}</div>
+          <div style="font-size: 0.8rem; color: #374151; margin-bottom: 6px;">
             Linked to <strong>${cl.case_count} distinct incident(s)</strong> | Total: <strong>₹${Number(cl.total_attempted_fraud).toLocaleString()}</strong>
           </div>
-          <div style="font-size: 0.75rem; color: #94a3b8;">
+          <div style="font-size: 0.75rem; color: #4b5563;">
             Cases: ${cl.linked_case_ids.map(cid => `<span class="hash-pill" style="font-size: 0.7rem; cursor:pointer;" onclick="inspectCase('${cid}')">${cid}</span>`).join(' ')}
           </div>
         `;
@@ -254,14 +254,14 @@ async function loadMuleNetwork() {
     if (typeof vis !== "undefined") {
       const visNodes = new vis.DataSet(data.nodes.map(n => ({
         ...n,
-        font: { color: "#ffffff", size: 12, face: "sans-serif" },
+        font: { color: "#111827", size: 12, face: "sans-serif", strokeWidth: 3, strokeColor: "#ffffff" },
         borderWidth: 2,
         shadow: true
       })));
 
       const visEdges = new vis.DataSet(data.edges.map(e => ({
         ...e,
-        font: { color: "#94a3b8", size: 10, align: "middle" },
+        font: { color: "#374151", size: 10, align: "middle", background: "#ffffff" },
         smooth: { type: "continuous" }
       })));
 
@@ -272,7 +272,7 @@ async function loadMuleNetwork() {
           margin: 10
         },
         edges: {
-          color: { color: "#64748b", highlight: "#818cf8" },
+          color: { color: "#6b7280", highlight: "#dc2626" },
           arrows: { to: { enabled: true, scaleFactor: 0.6 } }
         },
         physics: {
@@ -307,15 +307,15 @@ async function loadMuleNetwork() {
     } else {
       // Graceful fallback if CDN is not reachable
       container.innerHTML = `
-        <div style="padding: 24px; color: #cbd5e1; text-align: center;">
-          <i class="fa-solid fa-circle-nodes" style="font-size: 2rem; color: #818cf8; margin-bottom: 8px;"></i>
+        <div style="padding: 24px; color: #374151; text-align: center;">
+          <i class="fa-solid fa-circle-nodes" style="font-size: 2rem; color: #dc2626; margin-bottom: 8px;"></i>
           <h4>Network Graph Entities Loaded</h4>
-          <p style="font-size: 0.85rem; color: #94a3b8;">${data.nodes.length} entity nodes and ${data.edges.length} cross-case edges mapped.</p>
+          <p style="font-size: 0.85rem; color: #4b5563;">${data.nodes.length} entity nodes and ${data.edges.length} cross-case edges mapped.</p>
         </div>
       `;
     }
   } catch (err) {
-    container.innerHTML = `<div style="color: #f87171; padding: 20px;">Graph failed to load: ${err.message}</div>`;
+    container.innerHTML = `<div style="color: #dc2626; padding: 20px;">Graph failed to load: ${err.message}</div>`;
   }
 }
 
@@ -454,7 +454,7 @@ async function loadMetrics() {
             <strong>${pct}%</strong>
           </div>
           <div style="background: #1f2937; height: 6px; border-radius: 3px; overflow: hidden;">
-            <div style="background: #6366f1; height: 100%; width: ${pct}%;"></div>
+            <div style="background: #dc2626; height: 100%; width: ${pct}%;"></div>
           </div>
         `;
         fiList.appendChild(div);

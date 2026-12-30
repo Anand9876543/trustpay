@@ -34,7 +34,7 @@ function formatMarkdownToHtml(text) {
   html = html.replace(/\*(.*?)\*/g, "<em>$1</em>");
 
   // Links [text](url)
-  html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" style="color: #38bdf8; text-decoration: underline;">$1</a>');
+  html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" style="color: #dc2626; text-decoration: underline;">$1</a>');
 
   // Bullet points
   html = html.replace(/^• (.*?)$/gm, "<li>$1</li>");
@@ -44,6 +44,8 @@ function formatMarkdownToHtml(text) {
   html = html.replace(/\n\n/g, "<br><br>").replace(/\n/g, "<br>");
   return html;
 }
+
+const geminiChatHistory = [];
 
 async function sendGeminiMessage() {
   const input = document.getElementById("geminiChatInput");
@@ -71,13 +73,15 @@ async function sendGeminiMessage() {
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text })
+      body: JSON.stringify({ message: text, history: geminiChatHistory })
     });
     const data = await res.json();
     const reply = data.reply || "Sorry, I could not process your query at this moment.";
+    geminiChatHistory.push({ role: "user", text });
+    geminiChatHistory.push({ role: "assistant", text: reply });
     typingBubble.innerHTML = formatMarkdownToHtml(reply);
   } catch (err) {
-    typingBubble.innerHTML = `<span style="color: #f87171;"><i class="fa-solid fa-triangle-exclamation"></i> Network error: ${err.message}</span>`;
+    typingBubble.innerHTML = `<span style="color: #dc2626;"><i class="fa-solid fa-triangle-exclamation"></i> Network error: ${err.message}</span>`;
   } finally {
     messagesBox.scrollTop = messagesBox.scrollHeight;
   }

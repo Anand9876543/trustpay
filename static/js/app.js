@@ -86,7 +86,7 @@ function renderQuestions(questions) {
 
     item.innerHTML = `
       <div class="question-text">
-        <span style="color: #8b5cf6; font-weight: 700;">Q${idx + 1}:</span> ${q.question}
+        <span style="color: #dc2626; font-weight: 700;">Q${idx + 1}:</span> ${q.question}
       </div>
       <div class="options-group">
         ${optionsHtml}
@@ -159,7 +159,7 @@ function renderVerdict(data) {
       <span class="factor-tag ${impactClass}">${f.impact}</span>
       <div>
         <strong>${f.factor}:</strong>
-        <span style="color: #cbd5e1; margin-left: 6px;">${f.detail}</span>
+        <span style="color: #374151; margin-left: 6px;">${f.detail}</span>
       </div>
     `;
     factorsList.appendChild(li);
@@ -244,13 +244,13 @@ async function handleImageSelected(file) {
     if (data.is_upi_qr) {
       const meta = data.upi_metadata || {};
       html += `
-        <div style="background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; border-radius: 6px; padding: 10px; margin-bottom: 8px;">
-          <strong style="color: #f87171;"><i class="fa-solid fa-triangle-exclamation"></i> REVERSE QR DEBIT TRAP DETECTED!</strong>
-          <div style="margin-top: 4px; font-size: 0.85rem;">
+        <div style="background: #fef2f2; border: 1px solid #ef4444; border-radius: 6px; padding: 10px; margin-bottom: 8px;">
+          <strong style="color: #b91c1c;"><i class="fa-solid fa-triangle-exclamation"></i> REVERSE QR DEBIT TRAP DETECTED!</strong>
+          <div style="margin-top: 4px; font-size: 0.85rem; color: #111827;">
             <strong>Target Payee:</strong> ${meta.payee_name || "Unknown"} (${meta.payee_vpa || "N/A"})<br>
             <strong>Requested Debit:</strong> ₹${Number(meta.amount || 0).toLocaleString()}
           </div>
-          <div style="margin-top: 6px; font-size: 0.8rem; color: #fecaca;">
+          <div style="margin-top: 6px; font-size: 0.8rem; color: #7f1d1d;">
             ${data.warning || "Scanning this code will debit your account, NOT credit funds."}
           </div>
         </div>
@@ -267,8 +267,8 @@ async function handleImageSelected(file) {
     if (data.ocr_extracted_text) {
       html += `
         <div style="margin-top: 6px;">
-          <strong style="color: #93c5fd;"><i class="fa-solid fa-font"></i> OCR Extracted Text:</strong>
-          <div style="font-style: italic; margin-top: 2px; color: #94a3b8; max-height: 80px; overflow-y: auto;">
+          <strong style="color: #111827;"><i class="fa-solid fa-font"></i> OCR Extracted Text:</strong>
+          <div style="font-style: italic; margin-top: 2px; color: #374151; max-height: 80px; overflow-y: auto;">
             "${data.ocr_extracted_text.substring(0, 250)}..."
           </div>
         </div>
@@ -276,7 +276,7 @@ async function handleImageSelected(file) {
     }
 
     if (!data.qr_detected && !data.ocr_extracted_text) {
-      html += `<div style="color: #94a3b8;">No recognizable QR code or text found. Please describe the payment request manually below.</div>`;
+      html += `<div style="color: #4b5563;">No recognizable QR code or text found. Please describe the payment request manually below.</div>`;
     }
 
     previewContent.innerHTML = html;
@@ -288,7 +288,7 @@ async function handleImageSelected(file) {
       msgInput.scrollIntoView({ behavior: "smooth" });
     }
   } catch (err) {
-    previewContent.innerHTML = `<div style="color: #f87171;"><i class="fa-solid fa-circle-xmark"></i> Scan failed: ${err.message}</div>`;
+    previewContent.innerHTML = `<div style="color: #dc2626;"><i class="fa-solid fa-circle-xmark"></i> Scan failed: ${err.message}</div>`;
   }
 }
 

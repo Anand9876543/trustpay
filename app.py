@@ -368,10 +368,11 @@ def chat_api():
     """
     data = request.get_json() or {}
     message = data.get("message", "").strip()
+    history = data.get("history", [])
     if not message:
         return jsonify({"reply": "Please ask a question regarding payment safety, UPI fraud, or incident verification."})
 
-    reply = chat_assistant(message)
+    reply = chat_assistant(message, history=history)
     return jsonify({"reply": reply})
 
 

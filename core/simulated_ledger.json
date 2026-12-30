@@ -1,5 +1,5 @@
 {
-  "current_block": 1059,
+  "current_block": 1060,
   "incidents": {
     "CASE-4E4D88AB": {
       "case_id": "CASE-4E4D88AB",
@@ -169,6 +169,16 @@
       "timestamp": 1795586021,
       "tx_hash": "0x1a3743a0d6b0d8012cc17ede398bfa4e83570e3eb009dec356648873a0336b76",
       "block_number": 1059,
+      "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+    },
+    "CASE-ABD02BDC": {
+      "case_id": "CASE-ABD02BDC",
+      "report_hash": "b5c79be0a42689e37c991d512a75e2612dbeca59b027aecbbb1e9c1ed56cfb43",
+      "risk_category": "HIGH",
+      "risk_score": 78,
+      "timestamp": 1797601380,
+      "tx_hash": "0x92494f444f75852d61826c731cca03d782718478561d5147da223f4adcfa3b15",
+      "block_number": 1060,
       "reporter": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
     }
   }
