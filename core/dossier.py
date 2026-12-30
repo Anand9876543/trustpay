@@ -153,7 +153,7 @@ def generate_case_dossier_pdf(case_id: str, host_url: str = "http://127.0.0.1:50
 
     # Document Subtitle & Meta
     pdf.set_font(font_name, "B", 11)
-    pdf.set_text_color(30, 41, 59)
+    pdf.set_text_color(255, 255, 255)
     pdf.cell(120, 6, f"INCIDENT REFERENCE: {sanitize_pdf_text(case['case_id'])}", new_x=XPos.RIGHT, new_y=YPos.TOP)
 
     status_str = f"BLOCKCHAIN STATUS: {case.get('blockchain_status', 'PENDING')}"
