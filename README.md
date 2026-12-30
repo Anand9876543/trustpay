@@ -3,7 +3,8 @@
 **Course:** 24CSE57 Societal Based Mini Project  
 **Institution:** New Horizon College of Engineering  
 **Students:** Anand (1NH24CS019) & Anirudh Makam (1NH24CS021)  
-**Guide:** Dr. Soja Rani S
+**Guide:** Dr. Soja Rani S  
+**Live Deployment (Vercel):** [https://trustpay-tan.vercel.app/](https://trustpay-tan.vercel.app/) | [Analyst Dashboard](https://trustpay-tan.vercel.app/dashboard)
 
 ---
 
