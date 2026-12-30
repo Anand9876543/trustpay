@@ -86,7 +86,7 @@ class CyberDossierPDF(FPDF):
     def header(self):
         # Header banner
         self.set_fill_color(15, 23, 42) # Slate 900
-        self.rect(0, 0, 210, 28, "F")
+        self.rect(0, 0, 210, 34, "F")
 
         # Title
         self.set_xy(10, 5)
@@ -186,9 +186,9 @@ def generate_case_dossier_pdf(case_id: str, host_url: str = "http://127.0.0.1:50
     pdf.cell(65, 5, f"Attempted Amount: INR {amount:,.2f}", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     pdf.set_x(12)
-    pdf.cell(60, 5, f"Assigned Risk: {risk_cat} ({risk_score}/100)", new_x=XPos.RIGHT, new_y=YPos.TOP)
-    pdf.cell(65, 5, f"ML Fraud Probability: {float(case.get('ml_probability', 0.0))*100:.1f}%", new_x=XPos.RIGHT, new_y=YPos.TOP)
-    pdf.cell(65, 5, "Investigating Node: TrustPay-Localhost", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.cell(72, 5, f"Assigned Risk: {risk_cat} ({risk_score}/100)", new_x=XPos.RIGHT, new_y=YPos.TOP)
+    pdf.cell(53, 5, f"ML Fraud Probability: {float(case.get('ml_probability', 0.0))*100:.1f}%", new_x=XPos.RIGHT, new_y=YPos.TOP)
+    pdf.cell(60, 5, "Investigating Node: TrustPay-Localhost", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 
     pdf.ln(8)
 
